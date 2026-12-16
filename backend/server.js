@@ -38,6 +38,10 @@ import configurePassport from './config/passport.js';
 import { stripeWebhook } from './controllers/paymentController.js';
 import { generateSitemap } from './controllers/seoController.js';
 import maintenanceGate from './middleware/maintenanceGate.js';
+import supportApiRoutes from './routes/supportApiRoutes.js';
+import { inboundEmail } from './support/inbound.js';
+import { serveSupportFile } from './support/files.js';
+import { startWebhookWorker } from './support/webhooks.js';
 
 const app = express();
 
@@ -102,6 +106,9 @@ const startServer = async () => {
         // Webhook must be before express.json() parser
         app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), stripeWebhook);
 
+        // Signed inbound-email webhook: needs the raw body, like Stripe's.
+        app.post('/api/support/inbound', express.raw({ type: 'application/json', limit: '2mb' }), inboundEmail);
+
         app.use(express.json({ limit: '10mb' }));
         app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -127,6 +134,9 @@ const startServer = async () => {
         // protect+authorize('admin') inside adminRoutes.js) so a logged-in admin can reach
         // the toggle that turns maintenance mode back off. Everything else mounted below
         // this point is subject to the gate.
+        // The Nexus support desk must keep working during maintenance.
+        app.use('/api/support/v1', supportApiRoutes);
+        app.get('/api/support-files/:ticketId/:messageId/:fileId', serveSupportFile);
         app.use('/api/settings', settingsRoutes);
         app.use('/api/auth', authRoutes);
         app.use('/api/admin', adminRoutes);
@@ -193,6 +203,8 @@ const startServer = async () => {
         }
 
         app.use(errorHandler);
+
+        startWebhookWorker();
 
         const PORT = process.env.PORT || 5000;
         const server = app.listen(PORT, async () => {

@@ -89,7 +89,7 @@ const Contact = () => {
             }
         } catch (error) {
             console.error('Contact Form Error:', error);
-            toast.error("Failed to send message. Please try again.");
+            toast.error(error.response?.data?.message || "Failed to send message. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -193,6 +193,8 @@ const Contact = () => {
                                 <p className="text-slate-500 mb-10 font-medium text-lg">We'll get back to you within 24 hours.</p>
 
                                 <form onSubmit={handleSubmit} className="space-y-7">
+                                    {/* Spam trap: hidden from people, filled in by bots. */}
+                                    <input type="text" name="website" value={formData.website || ''} onChange={handleChange} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                         <div className="space-y-2.5">
                                             <label className="block text-[11px] font-black text-slate-400 tracking-[0.2em] uppercase ml-1">Full Name</label>

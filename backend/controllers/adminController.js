@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import { forgetUser } from '../support/users.js';
 import Course from '../models/Course.js';
 import UserProgress from '../models/UserProgress.js';
 import Payment from '../models/Payment.js';
@@ -135,6 +136,7 @@ export const deleteUser = async (req, res, next) => {
         user.isDeleted = true;
         user.deletedAt = new Date();
         await user.save();
+        await forgetUser(user);
 
         res.status(200).json({
             success: true,
@@ -171,6 +173,7 @@ export const permanentlyDeleteUser = async (req, res, next) => {
 
         // Permanent delete
         await user.deleteOne();
+        await forgetUser(user);
 
         // Cleanup related data
         await UserProgress.deleteMany({ userId: req.params.id });

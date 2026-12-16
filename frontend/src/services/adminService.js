@@ -194,6 +194,11 @@ const adminService = {
         return response.data;
     },
 
+    addTicketMessage: async (id, message) => {
+        const response = await api.post(`/admin/support-tickets/${id}/messages`, message);
+        return response.data;
+    },
+
     // ---- Access overrides (support cases) ----
 
     grantCourseAccess: async (userId, courseId) => {

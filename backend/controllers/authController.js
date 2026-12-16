@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import { recordActivity } from '../support/activity.js';
 import UserProgress from '../models/UserProgress.js';
 import { generateToken } from '../middleware/auth.js';
 import { sendEmail } from '../services/emailService.js';
@@ -134,6 +135,7 @@ export const login = async (req, res, next) => {
         const isPasswordMatch = await user.comparePassword(password);
 
         if (!isPasswordMatch) {
+            await recordActivity(user._id, 'sign_in_failed', 'Sign-in failed: wrong password', { req, area: 'Account', outcome: 'failed' });
             return res.status(401).json({
                 success: false,
                 message: 'Invalid email or password'
@@ -143,6 +145,7 @@ export const login = async (req, res, next) => {
         user.lastLoginAt = new Date();
         user.isVerified = true; // Auto-verify on successful login to prevent blocking students during development
         await user.save();
+        await recordActivity(user._id, 'sign_in', 'Signed in', { req, area: 'Account', outcome: 'success' });
 
         // 🔥 SEND LOGIN SECURITY ALERT
         try {
@@ -258,6 +261,7 @@ export const verifyEmail = async (req, res, next) => {
         }
 
         user.isVerified = true;
+        user.emailVerifiedAt = new Date();
         user.verificationToken = undefined;
         await user.save();
 
@@ -277,6 +281,7 @@ export const verifyEmail = async (req, res, next) => {
  */
 export const logout = async (req, res, next) => {
     try {
+        await recordActivity(req.user._id, 'sign_out', 'Signed out', { req, area: 'Account', outcome: 'success' });
         res.status(200).json({
             success: true,
             message: 'Logout successful'
@@ -336,6 +341,7 @@ export const getAllUsers = async (req, res, next) => {
  */
 export const oauthSuccess = async (req, res, next) => {
     try {
+        await recordActivity(req.user._id, 'sign_in', 'Signed in with a social account', { req, area: 'Account', outcome: 'success' });
         if (!req.user) {
             return res.status(401).json({
                 success: false,
@@ -457,12 +463,14 @@ export const resetPassword = async (req, res, next) => {
         user.password = password;
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
+        user.emailVerifiedAt = user.emailVerifiedAt || new Date(); // the link arrived by email
         if (wasGuest) {
             user.isGuest = false;
             user.isVerified = true;
         }
 
         await user.save();
+        await recordActivity(user._id, 'action', 'Reset their password', { req, area: 'Account', outcome: 'success' });
 
         let certificatesIssued = 0;
         if (wasGuest) {
@@ -621,6 +629,7 @@ export const completeAccountSetup = async (req, res, next) => {
         user.isGuest = false;
         user.isVerified = true;
         await user.save();
+        await recordActivity(user._id, 'action', 'Completed account setup (guest to registered)', { req, area: 'Account', outcome: 'success' });
 
         const certificatesIssued = await issuePendingCertificates(user);
 

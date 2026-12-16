@@ -6,12 +6,13 @@ import adminService from '../../services/adminService.js';
 import Loader from '../../components/common/Loader.jsx';
 import AdminAssessmentManager from './AdminAssessmentManager.jsx';
 import AdminBlogManager from './AdminBlogManager.jsx';
+import TicketConversation from '../../components/admin/TicketConversation.jsx';
 import {
     FaUser, FaBook, FaPlus, FaTrash, FaEdit, FaChartLine, FaGraduationCap,
     FaClipboardList, FaUsers, FaEye, FaCalendarAlt, FaSearch, FaMoon, FaSun,
     FaBolt, FaHistory, FaThLarge, FaListUl, FaTimes, FaBell, FaLayerGroup,
     FaShieldAlt, FaDollarSign, FaClock, FaFileDownload, FaLifeRing, FaTools,
-    FaExclamationTriangle, FaKey, FaCheck, FaUndo, FaNewspaper
+    FaExclamationTriangle, FaKey, FaCheck, FaNewspaper
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
@@ -370,26 +371,9 @@ const AdminDashboard = () => {
     };
 
     // ---- Support ticket handlers ----
-    const handleCloseTicket = async (id) => {
-        try {
-            const res = await adminService.updateSupportTicket(id, { status: 'closed' });
-            setSupportTickets(prev => prev.map(t => t._id === id ? res.data : t));
-            setSelectedTicket(prev => (prev?._id === id ? res.data : prev));
-            toast.success('Ticket marked closed');
-        } catch (error) {
-            toast.error('Failed to update ticket');
-        }
-    };
-
-    const handleReopenTicket = async (id) => {
-        try {
-            const res = await adminService.updateSupportTicket(id, { status: 'open' });
-            setSupportTickets(prev => prev.map(t => t._id === id ? res.data : t));
-            setSelectedTicket(prev => (prev?._id === id ? res.data : prev));
-            toast.success('Ticket reopened');
-        } catch (error) {
-            toast.error('Failed to update ticket');
-        }
+    const handleTicketChange = (updated) => {
+        setSupportTickets(prev => prev.map(t => t._id === updated._id ? updated : t));
+        setSelectedTicket(prev => (prev?._id === updated._id ? updated : prev));
     };
 
     // ---- Access override handlers (support cases) ----
@@ -940,10 +924,10 @@ const AdminDashboard = () => {
                                 <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
                                     <div>
                                         <h1 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2"><FaLifeRing className="text-slate-400" size={20} /> Support Tickets</h1>
-                                        <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold mt-0.5">Queries submitted through the contact form</p>
+                                        <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold mt-0.5">Queries from the contact form and email replies</p>
                                     </div>
                                     <div className="flex bg-white dark:bg-white/5 border border-slate-200 dark:border-slate-700 rounded-xl p-1 gap-1">
-                                        {['open', 'closed', 'all'].map(f => (
+                                        {['open', 'pending', 'resolved', 'closed', 'all'].map(f => (
                                             <button
                                                 key={f}
                                                 onClick={() => setTicketFilter(f)}
@@ -990,17 +974,10 @@ const AdminDashboard = () => {
                                                         <p className="text-[10.5px] text-slate-400 font-bold mt-0.5">{selectedTicket.createdAt ? format(new Date(selectedTicket.createdAt), 'MMM d, yyyy · h:mm a') : ''}</p>
                                                     </div>
                                                     <div className="flex items-center gap-2 flex-shrink-0">
-                                                        {selectedTicket.status === 'open' ? (
-                                                            <button onClick={() => handleCloseTicket(selectedTicket._id)} className="btn bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2"><FaCheck size={11} /> Mark closed</button>
-                                                        ) : (
-                                                            <button onClick={() => handleReopenTicket(selectedTicket._id)} className="btn bg-white dark:bg-white/5 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2"><FaUndo size={11} /> Reopen</button>
-                                                        )}
                                                         <IconBtn icon={FaTimes} tone="blue" title="Close" onClick={() => setSelectedTicket(null)} />
                                                     </div>
                                                 </div>
-                                                <div className="rounded-xl bg-slate-50 dark:bg-white/5 p-4 text-[13px] font-semibold text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
-                                                    {selectedTicket.message}
-                                                </div>
+                                                <TicketConversation key={selectedTicket._id} ticket={selectedTicket} onChange={handleTicketChange} />
                                             </Panel>
                                         ) : (
                                             <Panel>

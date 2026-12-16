@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import User from '../models/User.js';
+import { forgetUser } from '../support/users.js';
 import Payment from '../models/Payment.js';
 import UserProgress from '../models/UserProgress.js';
 import UserQuizAttempt from '../models/UserQuizAttempt.js';
@@ -206,6 +207,7 @@ export const resetTestData = async (req, res, next) => {
         }
 
         const userIds = await getNonAdminUserIds();
+        const removed = await User.find({ _id: { $in: userIds } }).select('email');
 
         const [paymentsResult, progressResult, attemptsResult, certsResult, usersResult] = await Promise.all([
             Payment.deleteMany({ userId: { $in: userIds } }),
@@ -214,6 +216,8 @@ export const resetTestData = async (req, res, next) => {
             Certificate.deleteMany({ userId: { $in: userIds } }),
             User.deleteMany({ _id: { $in: userIds } }),
         ]);
+
+        for (const user of removed) await forgetUser(user);
 
         console.log(`🧹 Test-data reset run by admin ${req.user?.email || req.user?._id}: ${usersResult.deletedCount} users, ${paymentsResult.deletedCount} payments, ${progressResult.deletedCount} progress records, ${attemptsResult.deletedCount} quiz attempts, ${certsResult.deletedCount} certificates deleted.`);
 

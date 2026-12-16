@@ -29,7 +29,7 @@ export const sendEmail = async (to, subject, html, replyTo = null) => {
         // If a replyTo is provided (the user's email), we attach it here.
         // This solves the issue of being unable to reply directly to the customer.
         if (replyTo) {
-            payload.reply_to = replyTo;
+            payload.replyTo = replyTo; // the SDK's name; `reply_to` is silently dropped
         }
 
         const { data, error } = await resend.emails.send(payload);

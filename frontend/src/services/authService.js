@@ -17,6 +17,12 @@ const authService = {
     },
 
     logout: () => {
+        // Tell the server (for the account's activity history) without waiting for it.
+        const token = localStorage.getItem('token');
+        if (token) {
+            // fetch, not the axios client: an expired token must not trigger its redirect to /login.
+            fetch(`${api.defaults.baseURL}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
+        }
         localStorage.removeItem('token');
         localStorage.removeItem('user');
     },

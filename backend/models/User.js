@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { recordActivity } from '../support/activity.js';
 
 const UserSchema = new mongoose.Schema(
     {
@@ -98,6 +99,9 @@ const UserSchema = new mongoose.Schema(
         // since the certificate carries the account's name.
         isGuest: { type: Boolean, default: false },
         isVerified: { type: Boolean, default: false },
+        // Set only when the person has actually proved they own the address (isVerified is
+        // also set automatically at sign-up and sign-in, so it cannot be used for that).
+        emailVerifiedAt: { type: Date },
         verificationToken: String,
         resetPasswordToken: String,
         resetPasswordExpire: Date,
@@ -123,6 +127,17 @@ UserSchema.pre('save', async function (next) {
     } catch (error) {
         next(error);
     }
+});
+
+// Record every new account in the activity history, however it was created.
+UserSchema.pre('save', function (next) {
+    this.$locals.isNewAccount = this.isNew;
+    next();
+});
+UserSchema.post('save', async function (user) {
+    if (!user.$locals.isNewAccount) return;
+    user.$locals.isNewAccount = false;
+    await recordActivity(user._id, 'signup', user.isGuest ? 'Guest account created at checkout' : 'Signed up', { area: 'Account', outcome: 'success' });
 });
 
 // ============ METHOD: Compare Password ============

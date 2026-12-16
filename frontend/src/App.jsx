@@ -27,6 +27,7 @@ import Pricing from './pages/Pricing';
 import Contact from './pages/Contact';
 import Blog from './pages/Blog';
 import ForgotPassword from './pages/ForgotPassword';
+import VerifyEmail from './pages/VerifyEmail';
 import ResetPassword from './pages/ResetPassword';
 import OAuthCallback from './pages/OAuthCallback';
 import Profile from './pages/Profile';
@@ -143,6 +144,7 @@ const AppContent = () => {
                         <Route path="/contact" element={<PageContainer><Contact /></PageContainer>} />
                         <Route path="/login" element={<PageContainer><Login /></PageContainer>} />
                         <Route path="/register" element={<PageContainer><Register /></PageContainer>} />
+                        <Route path="/verify-email" element={<PageContainer><VerifyEmail /></PageContainer>} />
                         <Route path="/forgot-password" element={<PageContainer><ForgotPassword /></PageContainer>} />
                         <Route path="/reset-password/:token" element={<PageContainer><ResetPassword /></PageContainer>} />
                         <Route path="/how-it-works" element={<PageContainer><HowItWorks /></PageContainer>} />

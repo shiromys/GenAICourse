@@ -59,12 +59,20 @@ const paymentSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    receiptSentAt: {
+        type: Date
+    },
     enrollmentUpdated: {
         type: Boolean,
         default: false
     }
 }, {
     timestamps: true
+});
+
+paymentSchema.pre('save', function (next) {
+    if (this.isModified('emailSent') && this.emailSent && !this.receiptSentAt) this.receiptSentAt = new Date();
+    next();
 });
 
 const Payment = mongoose.model('Payment', paymentSchema);

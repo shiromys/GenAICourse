@@ -38,3 +38,15 @@ export const authActionLimiter = rateLimit({
         message: 'Too many requests. Please try again in a few minutes.'
     }
 });
+
+// Public contact form: every submission creates a ticket and sends an email.
+export const contactLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: 'You have sent several messages already. Please try again in a few minutes.'
+    }
+});

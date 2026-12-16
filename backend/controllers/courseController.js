@@ -1,5 +1,6 @@
 import Course from '../models/Course.js';
 import UserProgress from '../models/UserProgress.js';
+import { recordActivity } from '../support/activity.js';
 import User from '../models/User.js';
 import { containsProfanity } from '../utils/profanityFilter.js';
 
@@ -428,6 +429,7 @@ export const updateCourseProgress = async (req, res, next) => {
         // Check if course is completed
         if (progress.progressPercentage === 100 && !progress.completedAt) {
             progress.completedAt = new Date();
+            await recordActivity(progress.userId, 'action', 'Completed all lessons of a course', { req, area: 'Courses', outcome: 'success' });
         }
 
         await progress.save();

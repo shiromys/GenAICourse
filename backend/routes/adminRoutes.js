@@ -26,7 +26,7 @@ import {
 import { updateMaintenanceMode } from '../controllers/settingsController.js';
 import { previewTestDataReset, verifyResetKey, exportResetBackup, resetTestData } from '../controllers/dataResetController.js';
 import { grantCourseAccess, setAllCoursesAccess, grantQuizAttempt } from '../controllers/accessController.js';
-import { getSupportTickets, updateSupportTicket } from '../controllers/supportTicketController.js';
+import { getSupportTickets, updateSupportTicket, addTicketMessage } from '../controllers/supportTicketController.js';
 
 import { protect, authorize } from '../middleware/auth.js';
 
@@ -62,6 +62,7 @@ router.post('/data-reset', resetTestData);
 // Support tickets
 router.get('/support-tickets', getSupportTickets);
 router.put('/support-tickets/:id', updateSupportTicket);
+router.post('/support-tickets/:id/messages', addTicketMessage);
 
 // Access overrides (support cases)
 router.post('/users/:id/grant-course', grantCourseAccess);

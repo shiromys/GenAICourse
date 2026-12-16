@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { recordActivity } from '../support/activity.js';
 
 /**
  * User Quiz Attempt Schema
@@ -82,6 +83,10 @@ const userQuizAttemptSchema = new mongoose.Schema({
 // Compound index for unique attempts
 userQuizAttemptSchema.index({ userId: 1, quizId: 1, attemptNumber: 1 }, { unique: true });
 userQuizAttemptSchema.index({ userId: 1, quizId: 1 });
+
+userQuizAttemptSchema.post('save', async function (attempt) {
+    await recordActivity(attempt.userId, 'action', `${attempt.passed ? 'Passed' : 'Failed'} a course assessment with ${attempt.score}%`, { area: 'Assessments', outcome: attempt.passed ? 'success' : 'failed' });
+});
 
 const UserQuizAttempt = mongoose.model('UserQuizAttempt', userQuizAttemptSchema);
 export default UserQuizAttempt;

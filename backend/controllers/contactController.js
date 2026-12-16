@@ -1,20 +1,33 @@
 import { sendEmail } from '../services/emailService.js';
 import { contactTemplate } from '../utils/email/templates/contactTemplate.js';
-import SupportTicket from '../models/SupportTicket.js';
+import { createTicket } from '../support/tickets.js';
+import { escapeHtml } from '../support/email.js';
 
 /**
  * Handle Contact Form Submission
  */
 export const handleContactForm = async (req, res, next) => {
     try {
-        const { name, email, subject, message } = req.body;
+        const { name, email, subject, message, website } = req.body;
+
+        // Spam trap: `website` is a field real visitors never see or fill.
+        if (website) {
+            return res.status(200).json({ success: true, message: 'Message sent successfully!' });
+        }
 
         // 1. Validation
-        if (!name || !email || !subject || !message) {
+        const fields = [name, email, subject, message];
+        if (fields.some((v) => typeof v !== 'string' || !v.trim())) {
             return res.status(400).json({
                 success: false,
                 message: 'All fields are required.'
             });
+        }
+        if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email.trim())) {
+            return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+        }
+        if (name.length > 100 || email.length > 200 || subject.length > 200 || message.length > 5000) {
+            return res.status(400).json({ success: false, message: 'Your message is too long. Please shorten it (5,000 characters at most).' });
         }
 
         // 2. Set the recipient to your ONLY working inbox
@@ -22,11 +35,11 @@ export const handleContactForm = async (req, res, next) => {
 
         console.log(`📡 Sending inquiry from ${name} to ${recipientEmail}`);
 
-        // Log the inquiry as a support ticket so it shows up in the admin panel, in addition
-        // to the email notification below. This is additive and best-effort — a DB hiccup
-        // here should never stop the actual email from going out to the user.
+        // Log the inquiry as a support ticket so it shows up in the admin panel and in the
+        // Nexus, in addition to the email notification below.
+        let ticket = null;
         try {
-            await SupportTicket.create({ name, email, subject, message, source: 'contact-form' });
+            ticket = await createTicket({ name: name.trim(), email, subject: subject.trim(), message: message.trim() });
         } catch (ticketError) {
             console.error('⚠️ Failed to create support ticket record:', ticketError.message);
         }
@@ -36,8 +49,8 @@ export const handleContactForm = async (req, res, next) => {
             await sendEmail(
                 recipientEmail,                                   // TO: info@
                 `📩 New Inquiry: ${subject} from ${name}`,        // Subject
-                contactTemplate({ name, email, subject, message }),// Content
-                email                                             // REPLY-TO: User's Email
+                contactTemplate({ name: escapeHtml(name), email: escapeHtml(email), subject: escapeHtml(subject), message: escapeHtml(message) }),
+                email.trim()                                      // REPLY-TO: User's Email
             );
 
             return res.status(200).json({
@@ -46,6 +59,10 @@ export const handleContactForm = async (req, res, next) => {
             });
         } catch (emailError) {
             console.error('❌ Email failed:', emailError.message);
+            // The message is safe in the ticket system, so don't ask the visitor to resend it.
+            if (ticket) {
+                return res.status(200).json({ success: true, message: 'Message sent successfully!' });
+            }
             return res.status(500).json({
                 success: false,
                 message: 'Failed to send email notification.'
