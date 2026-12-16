@@ -16,6 +16,7 @@ import {
     ticketShapes, ticketWithMessages, messageShape, userShape, billingSummary, billingEvents,
     activityFor, sectionsFor, SECTIONS, adminUrl, historyStart
 } from '../support/data.js';
+import { config } from '../support/config.js';
 import { recordActivity } from '../support/activity.js';
 import { sendPasswordReset, sendVerification } from '../support/actions.js';
 
@@ -34,7 +35,7 @@ const sendError = (res, status, code, message) => res.status(status).json({ erro
 
 router.use(rateLimit({
     windowMs: 60 * 1000,
-    max: Number(process.env.SUPPORT_RATE_LIMIT) || 300,
+    max: () => Number(config('rateLimit')) || 300,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res) => sendError(res, 429, 'too_many_requests', 'Too many requests. Please wait a minute.')
@@ -43,8 +44,8 @@ router.use(rateLimit({
 const digest = (value) => crypto.createHash('sha256').update(value).digest();
 
 router.use((req, res, next) => {
-    // SUPPORT_API_KEY_PREVIOUS lets you rotate the key without downtime.
-    const keys = [process.env.SUPPORT_API_KEY, process.env.SUPPORT_API_KEY_PREVIOUS].filter((k) => k && k.length >= 16);
+    // The previous key keeps working during a rotation, until it is removed.
+    const keys = [config('apiKey'), config('previousApiKey')].filter((k) => k && k.length >= 16);
     const given = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
     if (!given || !keys.some((k) => crypto.timingSafeEqual(digest(k), digest(given)))) {
         return sendError(res, 401, 'bad_key', 'The support API key is missing or wrong.');

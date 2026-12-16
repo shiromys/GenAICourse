@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { SupportWebhook } from '../models/SupportLogs.js';
+import { config } from './config.js';
 
 /**
  * Signed webhooks to the Nexus.
@@ -10,10 +11,10 @@ import { SupportWebhook } from '../models/SupportLogs.js';
 const DELAYS_SECONDS = [30, 120, 600, 1800, 3600, 7200, 14400, 28800, 28800, 28800];
 
 export const webhooksConfigured = () =>
-    Boolean(process.env.NEXUS_WEBHOOK_URL && process.env.NEXUS_WEBHOOK_SECRET);
+    Boolean(config('webhookUrl') && config('webhookSecret'));
 
-export const sign = (body, secret = process.env.NEXUS_WEBHOOK_SECRET) =>
-    (process.env.NEXUS_WEBHOOK_SIGNATURE_PREFIX || '') +
+export const sign = (body, secret = config('webhookSecret')) =>
+    config('signaturePrefix') +
     crypto.createHmac('sha256', secret).update(body).digest('hex');
 
 let delivering = false;
@@ -32,7 +33,7 @@ export const deliverPending = async () => {
             );
             if (!claimed) continue;
             try {
-                const response = await fetch(process.env.NEXUS_WEBHOOK_URL, {
+                const response = await fetch(config('webhookUrl'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Signature': sign(item.body) },
                     body: item.body,

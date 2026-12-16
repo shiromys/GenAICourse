@@ -1,9 +1,10 @@
+import { config } from './config.js';
 import crypto from 'crypto';
 import SupportTicket from '../models/SupportTicket.js';
 
 /** Signed links, valid for 15 minutes, to files that arrived with a support email. */
 const signature = (path, expires) =>
-    crypto.createHmac('sha256', process.env.SUPPORT_API_KEY || process.env.JWT_SECRET).update(`${path}:${expires}`).digest('hex');
+    crypto.createHmac('sha256', config('apiKey') || process.env.JWT_SECRET).update(`${path}:${expires}`).digest('hex');
 
 const publicBase = () => (process.env.PUBLIC_API_URL || process.env.FRONTEND_URL || 'https://www.genaicourse.io').replace(/\/$/, '');
 

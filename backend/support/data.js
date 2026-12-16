@@ -1,3 +1,4 @@
+import { config } from './config.js';
 import User from '../models/User.js';
 import Course from '../models/Course.js';
 import Payment from '../models/Payment.js';
@@ -18,7 +19,7 @@ const iso = (date) => (date ? new Date(date).toISOString().replace(/\.\d{3}Z$/, 
 const money = (cents) => ((cents || 0) / 100).toFixed(2);
 export const historyStart = () => {
     const date = new Date();
-    date.setMonth(date.getMonth() - (Number(process.env.SUPPORT_HISTORY_MONTHS) || 6));
+    date.setMonth(date.getMonth() - (Number(config('historyMonths')) || 6));
     return date;
 };
 

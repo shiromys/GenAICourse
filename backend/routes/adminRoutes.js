@@ -28,6 +28,8 @@ import { previewTestDataReset, verifyResetKey, exportResetBackup, resetTestData 
 import { grantCourseAccess, setAllCoursesAccess, grantQuizAttempt } from '../controllers/accessController.js';
 import { getSupportTickets, updateSupportTicket, addTicketMessage } from '../controllers/supportTicketController.js';
 
+import { getNexus, updateNexus, generateNexusKey, testNexusWebhook, retryNexusWebhooks } from '../controllers/nexusController.js';
+
 import { protect, authorize } from '../middleware/auth.js';
 
 
@@ -63,6 +65,13 @@ router.post('/data-reset', resetTestData);
 router.get('/support-tickets', getSupportTickets);
 router.put('/support-tickets/:id', updateSupportTicket);
 router.post('/support-tickets/:id/messages', addTicketMessage);
+
+// Nexus connection settings
+router.get('/nexus', getNexus);
+router.put('/nexus', updateNexus);
+router.post('/nexus/generate-key', generateNexusKey);
+router.post('/nexus/test', testNexusWebhook);
+router.post('/nexus/retry', retryNexusWebhooks);
 
 // Access overrides (support cases)
 router.post('/users/:id/grant-course', grantCourseAccess);

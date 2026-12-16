@@ -3,6 +3,7 @@
  * SUPPORT_INBOUND_DOMAIN. An answer to a ticket goes into that ticket; anything
  * else opens a new one. Does nothing until both environment variables are set.
  */
+import { config } from './config.js';
 import crypto from 'crypto';
 import SupportTicket from '../models/SupportTicket.js';
 import { createTicket, addUserMessage } from './tickets.js';
@@ -80,7 +81,7 @@ export const processEmail = async (email) => {
 export const inboundEmail = async (req, res) => {
     if (!emailCaptureOn()) return res.status(503).json({ message: 'Email capture is not configured.' });
     const rawBody = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
-    if (!verifySignature(rawBody, req.headers, process.env.RESEND_INBOUND_WEBHOOK_SECRET)) {
+    if (!verifySignature(rawBody, req.headers, config('inboundSecret'))) {
         return res.status(401).json({ message: 'Bad signature.' });
     }
     try {

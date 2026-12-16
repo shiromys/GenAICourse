@@ -42,6 +42,7 @@ import supportApiRoutes from './routes/supportApiRoutes.js';
 import { inboundEmail } from './support/inbound.js';
 import { serveSupportFile } from './support/files.js';
 import { startWebhookWorker } from './support/webhooks.js';
+import { startConfigRefresh } from './support/config.js';
 
 const app = express();
 
@@ -204,6 +205,7 @@ const startServer = async () => {
 
         app.use(errorHandler);
 
+        startConfigRefresh();
         startWebhookWorker();
 
         const PORT = process.env.PORT || 5000;

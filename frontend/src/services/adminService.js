@@ -214,7 +214,14 @@ const adminService = {
     grantQuizAttempt: async (userId, courseId, reason) => {
         const response = await api.post(`/admin/users/${userId}/grant-quiz-attempt`, { courseId, reason });
         return response.data;
-    }
+    },
+
+    // Nexus connection settings
+    getNexus: async () => (await api.get('/admin/nexus')).data,
+    updateNexus: async (changes) => (await api.put('/admin/nexus', changes)).data,
+    generateNexusKey: async () => (await api.post('/admin/nexus/generate-key')).data,
+    testNexus: async () => (await api.post('/admin/nexus/test')).data,
+    retryNexus: async () => (await api.post('/admin/nexus/retry')).data,
 };
 
 export default adminService;

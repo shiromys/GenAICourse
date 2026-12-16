@@ -38,3 +38,9 @@ Mail from genaicourse.io addresses and automatic replies is ignored.
 - Payment method type and failed card attempts stay in Stripe and are not reported.
 - Activity history starts at deployment (sign-up and last sign-in are shown for older accounts).
 - Receipt send time is recorded from deployment onwards.
+
+## Admin panel
+
+Admin → Operations → Nexus sets the API key, webhook URL and secret, signature format, email capture and limits.
+Values saved there take priority over the environment variables. Secrets are encrypted with a key derived from
+`SETTINGS_ENCRYPTION_KEY` (or `JWT_SECRET`); if that changes, enter the secrets again.

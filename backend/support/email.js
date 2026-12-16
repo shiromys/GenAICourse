@@ -1,12 +1,13 @@
+import { config } from './config.js';
 import crypto from 'crypto';
 import { Resend } from 'resend';
 
 export const escapeHtml = (value) => String(value ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const inboundSecretKey = () => process.env.RESEND_INBOUND_WEBHOOK_SECRET || '';
+const inboundSecretKey = () => config('inboundSecret');
 
-export const inboundDomain = () => (process.env.SUPPORT_INBOUND_DOMAIN || '').trim().toLowerCase();
+export const inboundDomain = () => String(config('inboundDomain')).trim().toLowerCase();
 
 export const emailCaptureOn = () => Boolean(inboundDomain() && inboundSecretKey());
 

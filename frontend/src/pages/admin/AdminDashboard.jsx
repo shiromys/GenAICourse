@@ -6,13 +6,14 @@ import adminService from '../../services/adminService.js';
 import Loader from '../../components/common/Loader.jsx';
 import AdminAssessmentManager from './AdminAssessmentManager.jsx';
 import AdminBlogManager from './AdminBlogManager.jsx';
+import NexusSettings from '../../components/admin/NexusSettings.jsx';
 import TicketConversation from '../../components/admin/TicketConversation.jsx';
 import {
     FaUser, FaBook, FaPlus, FaTrash, FaEdit, FaChartLine, FaGraduationCap,
     FaClipboardList, FaUsers, FaEye, FaCalendarAlt, FaSearch, FaMoon, FaSun,
     FaBolt, FaHistory, FaThLarge, FaListUl, FaTimes, FaBell, FaLayerGroup,
     FaShieldAlt, FaDollarSign, FaClock, FaFileDownload, FaLifeRing, FaTools,
-    FaExclamationTriangle, FaKey, FaCheck, FaNewspaper
+    FaExclamationTriangle, FaKey, FaCheck, FaNewspaper, FaPlug
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
     ]},
     { group: 'Operations', items: [
         { id: 'support', label: 'Support Tickets', icon: FaLifeRing },
+        { id: 'nexus', label: 'Nexus', icon: FaPlug, badge: 'NEW' },
         { id: 'system', label: 'System', icon: FaTools },
     ]},
 ];
@@ -917,6 +919,8 @@ const AdminDashboard = () => {
                                 </Panel>
                             </div>
                         )}
+
+                        {activeTab === 'nexus' && <NexusSettings />}
 
                         {/* ============ SUPPORT TICKETS ============ */}
                         {activeTab === 'support' && (
